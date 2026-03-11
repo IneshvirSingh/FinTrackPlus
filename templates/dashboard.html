@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FinTrack+{% endblock %}
+
+{% block content %}
+<h2>Welcome, {{ user.username }}!</h2>
+<p class="text-muted">Here's your financial overview for this month</p>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <h2>{{ current_income|inr }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h5 class="card-title">Total Expenses</h5>
+                <h2>{{ current_expenses|inr }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card {% if current_savings >= 0 %}success{% else %}danger{% endif %}">
+            <div class="card-body">
+                <h5 class="card-title">Net Savings</h5>
+                <h2>{{ current_savings|inr }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Category Spending</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Month-over-Month Comparison</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Income Change:</strong> 
+                    <span class="{% if mom_comparison.income_change_percent >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.income_change_percent) }}%
+                    </span>
+                </p>
+                <p><strong>Expense Change:</strong> 
+                    <span class="{% if mom_comparison.expense_change_percent <= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.expense_change_percent) }}%
+                    </span>
+                </p>
+                <p><strong>Savings Change:</strong> 
+                    <span class="{% if mom_comparison.savings_change_percent >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.savings_change_percent) }}%
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Recent Transactions</h5>
+                <a href="{{ url_for('transactions') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                            <tr>
+                                <td>{{ transaction.transaction_date.strftime('%Y-%m-%d') if transaction.transaction_date else 'N/A' }}</td>
+                                <td>
+                                    <span class="badge {% if transaction.transaction_type == 'income' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ transaction.transaction_type }}
+                                    </span>
+                                </td>
+                                <td>{{ transaction.amount|inr }}</td>
+                                <td>{{ transaction.category.name if transaction.category else 'N/A' }}</td>
+                                <td>{{ transaction.description or 'No description' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No transactions yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5>Quick Actions</h5>
+                <a href="{{ url_for('add_income') }}" class="btn btn-success me-2">Add Income</a>
+                <a href="{{ url_for('add_expense') }}" class="btn btn-danger me-2">Add Expense</a>
+                <a href="{{ url_for('analytics') }}" class="btn btn-info me-2">View Analytics</a>
+                <a href="{{ url_for('nudges') }}" class="btn btn-warning me-2">View Nudges</a>
+                <a href="{{ url_for('budget') }}" class="btn btn-info me-2">Set Budget</a>
+                <a href="{{ url_for('export_report') }}" class="btn btn-secondary">Export Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Category Spending Chart
+    const categoryData = {{ category_spending | tojson }};
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: [
+                    '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24',
+                    '#6c5ce7', '#a29bfe', '#fd79a8', '#00b894', '#636e72'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true
+        }
+    });
+</script>
+{% endblock %}
+

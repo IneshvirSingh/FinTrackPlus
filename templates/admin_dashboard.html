@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - FinTrack+{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+<p class="text-muted">System-wide statistics and overview</p>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <h2>{{ stats.total_users }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h5 class="card-title">Total Transactions</h5>
+                <h2>{{ stats.total_transactions }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <h2>{{ stats.total_income|inr }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h5 class="card-title">Total Expenses</h5>
+                <h2>{{ stats.total_expenses|inr }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>System Statistics</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Average Expense per User:</strong> {{ stats.average_expense_per_user|inr }}</p>
+                <p><strong>Net System Savings:</strong> {{ (stats.total_income - stats.total_expenses)|inr }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_users') }}" class="btn btn-primary me-2">View All Users</a>
+                <a href="{{ url_for('admin_reports') }}" class="btn btn-info me-2">View Reports</a>
+                <a href="{{ url_for('admin_export_system_report') }}" class="btn btn-success">Export System Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

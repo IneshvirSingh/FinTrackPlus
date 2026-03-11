@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Behavioral Nudges - FinTrack+{% endblock %}
+
+{% block content %}
+<h2>Behavioral Spending Insights</h2>
+<p class="text-muted">Personalized recommendations based on your spending patterns</p>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Nudge Summary</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Nudges:</strong> {{ nudge_summary.total_nudges }}</p>
+                <p><strong>High Priority:</strong> <span class="badge bg-danger">{{ nudge_summary.high_priority }}</span></p>
+                <p><strong>Medium Priority:</strong> <span class="badge bg-warning">{{ nudge_summary.medium_priority }}</span></p>
+                <p><strong>Low Priority:</strong> <span class="badge bg-info">{{ nudge_summary.low_priority }}</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    {% for nudge in nudge_summary.nudges %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-{% if nudge.type == 'warning' %}danger{% elif nudge.type == 'success' %}success{% else %}info{% endif %}">
+            <div class="card-header bg-{% if nudge.type == 'warning' %}danger{% elif nudge.type == 'success' %}success{% else %}info{% endif %} text-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-{% if nudge.type == 'warning' %}exclamation-triangle{% elif nudge.type == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+                    {{ nudge.title }}
+                    <span class="badge bg-light text-dark float-end">{{ nudge.priority }}</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ nudge.message }}</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No nudges available at this time. Keep tracking your expenses to get personalized insights!
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}
+

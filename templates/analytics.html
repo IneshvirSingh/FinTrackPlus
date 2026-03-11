@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - FinTrack+{% endblock %}
+
+{% block content %}
+<h2>Financial Analytics</h2>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Spending by Category</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Key Metrics</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Highest Spending Category:</strong> 
+                    {{ highest_category.category or 'N/A' }} 
+                    {% if highest_category.amount %}({{ highest_category.amount|inr }}){% endif %}
+                </p>
+                <p><strong>Spending vs Income Ratio:</strong> {{ "%.1f"|format(spending_ratio) }}%</p>
+                <p><strong>Daily Burn Rate:</strong> {{ burn_rate|inr }}</p>
+                <p><strong>Average Savings (3 months):</strong> {{ avg_savings|inr }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Month-over-Month Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Current Month</h6>
+                        <p>Income: {{ mom_comparison.current_month.income|inr }}</p>
+                        <p>Expenses: {{ mom_comparison.current_month.expenses|inr }}</p>
+                        <p>Savings: {{ mom_comparison.current_month.savings|inr }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Previous Month</h6>
+                        <p>Income: {{ mom_comparison.previous_month.income|inr }}</p>
+                        <p>Expenses: {{ mom_comparison.previous_month.expenses|inr }}</p>
+                        <p>Savings: {{ mom_comparison.previous_month.savings|inr }}</p>
+                    </div>
+                </div>
+                <hr>
+                <p><strong>Income Change:</strong> 
+                    <span class="{% if mom_comparison.income_change_percent >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.income_change_percent) }}%
+                    </span>
+                </p>
+                <p><strong>Expense Change:</strong> 
+                    <span class="{% if mom_comparison.expense_change_percent <= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.expense_change_percent) }}%
+                    </span>
+                </p>
+                <p><strong>Savings Change:</strong> 
+                    <span class="{% if mom_comparison.savings_change_percent >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.1f"|format(mom_comparison.savings_change_percent) }}%
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Income vs Expenses Over Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Category Spending Chart
+    const categoryData = {{ category_spending | tojson }};
+    const ctx1 = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: [
+                    '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24',
+                    '#6c5ce7', '#a29bfe', '#fd79a8', '#00b894', '#636e72'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true
+        }
+    });
+
+    // Income vs Expenses Chart
+    const incomes = {{ incomes | tojson }};
+    const expenses = {{ expenses | tojson }};
+    
+    // Group by month
+    const incomeByMonth = {};
+    const expenseByMonth = {};
+    
+    incomes.forEach(income => {
+        const date = new Date(income.transaction_date);
+        const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+        incomeByMonth[key] = (incomeByMonth[key] || 0) + income.amount;
+    });
+    
+    expenses.forEach(expense => {
+        const date = new Date(expense.transaction_date);
+        const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+        expenseByMonth[key] = (expenseByMonth[key] || 0) + expense.amount;
+    });
+    
+    const allMonths = [...new Set([...Object.keys(incomeByMonth), ...Object.keys(expenseByMonth)])].sort();
+    
+    const ctx2 = document.getElementById('incomeExpenseChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: allMonths,
+            datasets: [{
+                label: 'Income',
+                data: allMonths.map(m => incomeByMonth[m] || 0),
+                borderColor: '#11998e',
+                backgroundColor: 'rgba(17, 153, 142, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Expenses',
+                data: allMonths.map(m => expenseByMonth[m] || 0),
+                borderColor: '#eb3349',
+                backgroundColor: 'rgba(235, 51, 73, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

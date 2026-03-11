@@ -1,0 +1,97 @@
+/* Custom styles for FinTrack+ */
+:root {
+    --primary-color: #4ecdc4;
+    --secondary-color: #667eea;
+    --success-color: #11998e;
+    --danger-color: #eb3349;
+    --warning-color: #f9ca24;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.stat-card {
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.card {
+    border-radius: 10px;
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.btn {
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.table {
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.badge {
+    padding: 0.35em 0.65em;
+    font-weight: 500;
+}
+
+/* Dark Mode Support */
+body.dark {
+    --bg-color: #121212;
+    --card-bg: #1e1e1e;
+    --text-color: #ffffff;
+    --border-color: #333;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+body.dark .card {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+body.dark .table {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+}
+
+body.dark .table td,
+body.dark .table th {
+    border-color: var(--border-color);
+    color: var(--text-color);
+}
+
+body.dark .form-control,
+body.dark .form-select {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+body.dark .alert {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    color: var(--text-color);
+}
+
