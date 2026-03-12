@@ -197,9 +197,6 @@ Developed as a comprehensive OOP project demonstrating:
 
 This project is created for educational purposes.
 
-## 🔗 LinkedIn Post
-
-[Add your LinkedIn post link here after publishing]
 
 ---
 
